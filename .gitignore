@@ -1,0 +1,53 @@
+# Output and local build caches
+/out/
+/bin/
+/obj/
+.vs/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+*.obj
+*.ico
+*.lnk
+*.zip
+*.nupkg
+# External runtime material
+/Brain/
+/Language/
+/Speech/
+/VoiceAssets/
+/dependencies/
+*.onnx
+*.gguf
+*.safetensors
+*.bin
+# Secrets, local state and captures
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+credentials*
+secrets*
+preferences*.txt
+*.pcm
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.log
+*-test*.txt
+*-check*.txt
+test-results.txt
+error.txt
+/LocalPilot Notes/
+/captures/
+/logs/
+
