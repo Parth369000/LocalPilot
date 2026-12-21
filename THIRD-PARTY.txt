@@ -1,0 +1,66 @@
+LocalPilot 0.8 | Required local runtime components and upstream provenance
+
+The source tree omits weights and binaries. Paths below refer to the
+external LocalPilot 0.7 bundle or to assembled output after a local build.
+Versions and upstream claims come from that bundle and were not reverified.
+No license for the LocalPilot application itself is granted by this notice.
+
+Qwen/Qwen3-0.6B-GGUF, Qwen Team. Apache 2.0, Brain/Apache-2.0.txt.
+https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a
+Qwen3-0.6B-Q8_0.gguf renamed to qwen.gguf
+SHA256 9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031
+
+llama.cpp, ggml authors. MIT, Brain/llama-license.txt.
+https://github.com/ggml-org/llama.cpp/releases/tag/b13528
+Subset of llama-b13528-bin-win-cpu-x64.zip. Original ZIP SHA256
+d8905ace0685b369a556fa16a517b3b4936eaf1bc50df801f40e886eaabe9346
+LLVM OpenMP license and exceptions in Brain/LICENSE-LLVM-OpenMP.
+
+sentence-transformers/all-MiniLM-L6-v2, Apache 2.0, Language/Apache-2.0.txt.
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+vocab.txt and onnx/model_quint8_avx2.onnx renamed to model.onnx
+SHA256 b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21
+
+Microsoft.ML.OnnxRuntime and Microsoft.ML.OnnxRuntime.Managed 1.22.1
+https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.22.1
+https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime.Managed/1.22.1
+MIT license and third-party notices in Language/LICENSE and ThirdPartyNotices.txt.
+NuGet Microsoft runtime dependencies, accompanying licenses in Language/
+System.Memory 4.5.5, System.Buffers 4.5.1, System.Runtime.CompilerServices.Unsafe
+4.5.3, System.Numerics.Vectors 4.5.0.
+
+SPEECH ADDITIONS
+
+NAudio.Core and NAudio.WinMM 2.2.1, Mark Heath. NuGet binaries.
+https://github.com/naudio/NAudio/tree/v2.2.1
+See NAudio-license.txt. The Speech folder also uses the .NET dependencies
+identified above. Native CPU ONNX Runtime 1.32.0 from the Python Windows
+x64 distribution. Its license and notices are in Speech.
+https://pypi.org/project/onnxruntime/1.32.0/
+
+NeMo 80-bin feature preprocessing graph from onnx-asr 0.13.0, Ilya Stupakov.
+https://pypi.org/project/onnx-asr/0.13.0/
+See Speech/Models/onnx-asr-LICENSE.txt.
+
+English: NVIDIA stt_en_conformer_ctc_small, exported by OpenVoiceOS.
+https://huggingface.co/nvidia/stt_en_conformer_ctc_small
+https://huggingface.co/OpenVoiceOS-Model-Exports/nvidia-en-conformer-ctc-small-onnx/tree/9d3a666aaf6085dc7b856c49401d513b0d1c8af7
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Int8 export, vocabulary and config included unchanged.
+
+Hindi and Gujarati: AI4Bharat IndicConformer models, OpenVoiceOS int8 exports.
+https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large
+https://huggingface.co/ai4bharat/indicconformer_stt_gu_hybrid_ctc_rnnt_large
+https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx/tree/8960b8611af5b8c375d442d52907360176410c8b
+https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-gu-onnx/tree/2042e7df6f2cbcffc4c1046b2122da77ad5d8ceb
+MIT licenses indicated by model cards. See Speech/Models/Indic-MIT.txt.
+Weights, vocabularies and configs used as exported.
+
+TEST DATA ONLY
+Google FLEURS, Conneau et al., CC BY 4.0. English US, Hindi IN, Gujarati IN.
+https://huggingface.co/datasets/google/fleurs
+https://creativecommons.org/licenses/by/4.0/
+Test files 1003119935936341070, 10052240106321793346, 10011266027513218401,
+10014385262415025488, 10022069032386256914 and 10033981969112827295.
+Audio converted to 16 kHz PCM in test workspace. Source recordings, reports and development-only speech synthesis
+tooling are omitted. These fixtures are optional for the speech tests.

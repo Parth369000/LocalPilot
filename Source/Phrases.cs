@@ -1,0 +1,58 @@
+using System;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Collections.Generic;
+namespace LocalPilot {
+internal static class Phrases{
+    static readonly string[][] labels={
+        new[]{"Focus mode","फोकस मोड","फ़ोकस मोड","फोकस मोड़","फोकस","ફોકસ મોડ","ફોકસ મોડે","ફોકસ"},
+        new[]{"Quiet hours","शांत समय","क्वाइट आवर्स","क्वाइट अवर्स","શાંત સમય","ક્વાયટ અવર્સ"},
+        new[]{"Increase","बढ़ाएँ","बढ़ाओ","बढ़ाना","इंक्रीज","इंक्रीज़","बढाओ","बढ़ाओ","વધારો","વધારવું","ઇન્ક્રીસ","ઇનક્રીસ"},
+        new[]{"Decrease","घटाओ","घटाएँ","कम करो","डिक्रीज","ઘટાડો","ઓછું કરો","ડિક્રીસ"},
+        new[]{"Grid view","ग्रिड व्यू","ગ્રિડ વ્યૂ","ગ્રીડ વ્યુ","ગ્રીડ વ્યૂ"},
+        new[]{"List view","सूची","लिस्ट व्यू","યાદી","લિસ્ટ વ્યૂ","લિસ્ટ વ્યુ"},
+        new[]{"Draft","मसौदा","ड्राफ्ट","ડ્રાફ્ટ"},
+        new[]{"Search","खोज","खोजें","सर्च","શોધ","શોધો","સર્ચ"},
+        new[]{"Settings","सेटिंग्स","सेटिंग","सेटिंग्स खोलो","સેટિંગ્સ","સેટિંગ"},
+        new[]{"Copy","कॉपी","નકલ","કૉપી","કોપી"},
+        new[]{"Paste","पेस्ट","પેસ્ટ"},new[]{"Undo","पूर्ववत","અનડુ","अंडू"},
+        new[]{"Next","अगला","આગળ","નેક્સ્ટ"},new[]{"Back","वापस","પાછળ","પાછા"},
+        new[]{"Refresh","रिफ्रेश","રિફ્રેશ","તાજું કરો"},new[]{"Help","मदद","મદદ"},
+        new[]{"Play","चलाओ","પ્લે","प्ले"},new[]{"Pause","पॉज","पॉज़","પોઝ"},
+        new[]{"Volume","आवाज","आवाज़","વોલ્યુમ","અવાજ"},
+        new[]{"Brightness","चमक","બ્રાઇટનેસ","ચમક"},new[]{"Bluetooth","ब्लूटूथ","બ્લૂટૂથ"}
+    };
+    static readonly string[][] verbs={
+        new[]{"turn on","चालू करो","चालू करें","चालू कर दो","चालू कीजिए","ऑन करो","ऑन करें","सक्रिय करो","ચાલુ કરો","ચાલુ કર","શરૂ કરો","ઓન કરો","ચાલુ કરી દો"},
+        new[]{"turn off","बंद करो","बंद करें","बंद कर दो","ऑफ करो","ऑफ़ करें","बंद कीजिए","બંધ કરો","બંધ કર","ઓફ કરો","બંધ કરી દો"},
+        new[]{"click","पर क्लिक करें","पर क्लिक करो","क्लिक करो","क्लिक करें","दबाओ","दबाएं","दबाएँ","પર ક્લિક કરો","પર ક્લિક કર","ક્લિક કરો","ક્લિક કર","દબાવો","દબાવ","ક્લિક","क्लिक"},
+        new[]{"select","चुनो","चुनें","चुनिए","सिलेक्ट करो","પસંદ કરો","પસંદ કર","સિલેક્ટ કરો"},
+        new[]{"show","कहाँ है","कहां है","दिखाओ","दिखाएँ","दिखाएं","बताओ","किधर है","ક્યાં છે","કયા છે","બતાવો","બતાવ","શોધી આપો"}
+    };
+    public static bool StopWord(string s){
+        return new[]{"stop","cancel","रुको","रुक जाओ","बस","रद्द करो","रद्द करें","રોકો","અટકો","બસ","રદ કરો","સ્ટોપ","स्टॉप"}.Contains(Clean(s).ToLowerInvariant());
+    }
+    static string Clean(string s){return Regex.Replace(s.Normalize().Trim().TrimEnd('।','?','!','.',',','।'),@"\s+"," ").Trim();}
+    static string One(string value,List<Item> rows){
+        var s=Clean(value);
+        s=Regex.Replace(s,@"^(?:मुझे|कृपया|મને|કૃપા કરીને|જરા|जरा)\s+","");
+        var cmd="";
+        foreach(var group in verbs){
+            foreach(var v in group.Skip(1)){
+                if(s.EndsWith(" "+v,StringComparison.Ordinal)){s=s.Substring(0,s.Length-v.Length).Trim();cmd=group[0];break;}
+                if(s.StartsWith(v+" ",StringComparison.Ordinal)){s=s.Substring(v.Length).Trim();cmd=group[0];break;}
+            }
+            if(cmd!="")break;
+        }
+        s=Regex.Replace(s,@"\s+(?:बटन|को|બટન|ને|પર|पर)$","").Trim();
+        if(!rows.Any(x=>x.Name==s)){
+            foreach(var group in labels)if(group.Skip(1).Any(a=>a.Normalize()==s)){s=group[0];break;}
+        }
+        return (cmd==""?"":cmd+" ")+s;
+    }
+    public static string Translate(string s,List<Item> rows){
+        if(!Regex.IsMatch(s,@"[\u0900-\u097f\u0a80-\u0aff]"))return s;
+        return string.Join(" then ",Regex.Split(s,@"\s+(?:और फिर|फिर|उसके बाद|અને પછી|ત્યાર બાદ|પછી|then)\s+|[\r\n]+").Select(a=>One(a,rows)));
+    }
+}
+}

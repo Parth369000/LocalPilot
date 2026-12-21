@@ -1,0 +1,127 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="LocalPilot   /   Studio 0.8" Width="1040" Height="762" MinWidth="680" MinHeight="480" WindowStartupLocation="CenterScreen" Background="#F3F5F4" Foreground="#112E36" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window.Resources>
+ <Style TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#E9EFEE"/><Setter Property="Foreground" Value="#173A42"/><Setter Property="Padding" Value="15,8"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="bg" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="10" BorderBrush="Transparent" BorderThickness="1"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Opacity" Value=".62"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".42"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bg" Property="BorderBrush" Value="#FF7249"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style TargetType="CheckBox"><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#34535A"/></Style>
+ <Style x:Key="label" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="FontFamily" Value="Cascadia Mono"/><Setter Property="Foreground" Value="#4F6E70"/></Style>
+ <Style x:Key="card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="18"/><Setter Property="BorderBrush" Value="#DFE7E4"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="20"/></Style>
+</Window.Resources>
+<Viewbox Stretch="Uniform"><Grid Width="1020" Height="712" Background="#F3F5F4">
+<Grid Name="Studio" Margin="24,0,24,18"><Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="*"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+<Grid><StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+<Border Background="#123E42" CornerRadius="11" Width="38" Height="38"><Path Fill="#A7F5D2" Data="M 4,18 L 32,6 21,31 16,21 25,12 13,19 Z" Margin="1,0,0,0"/></Border>
+<TextBlock Text="LocalPilot" VerticalAlignment="Center" FontWeight="Bold" FontSize="23" Margin="10,0,20,0"/>
+<Button Name="Visual" Background="#DBEEE4" Foreground="#106149" Padding="8,6" FontSize="12" Content="Screen off" ToolTip="Choose a window and allow local, on-demand OCR for 60 seconds. Click again to stop."/>
+</StackPanel>
+<Border Background="#E0E8E6" CornerRadius="11" HorizontalAlignment="Left" Margin="280,0,0,0" VerticalAlignment="Center" Padding="3">
+<StackPanel Orientation="Horizontal"><Button Name="En" Content="English" Padding="13,6"/><Button Name="Hi" FontFamily="Nirmala UI" Content="हिन्दी" Padding="16,5" FontSize="15"/><Button Name="Gu" FontFamily="Nirmala UI" Content="ગુજરાતી" Padding="16,5" FontSize="15"/></StackPanel></Border>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+<Button Name="Setup" Content="Setup" Background="White" Margin="0,0,8,0" Padding="11,8"/><Button Name="Practice" AutomationProperties.Name="Open practice" Background="White" Margin="0,0,9,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" Margin="0,3,7,0"/><TextBlock Text="Practice"/></StackPanel></Button>
+<Button Name="Help" Content="Quick help" Background="White" Margin="0,0,9,0"/>
+<Button Name="Stop" AutomationProperties.Name="Stop" Background="#FFE2D9" Foreground="#A82D1B"><StackPanel Orientation="Horizontal"><Rectangle Height="10" Width="10" RadiusX="2" RadiusY="2" Fill="#BF402C" Margin="0,0,8,0"/><TextBlock Text="Stop"/></StackPanel></Button>
+</StackPanel></Grid>
+<Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="603"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Grid><Grid.RowDefinitions><RowDefinition Height="165"/><RowDefinition Height="14"/><RowDefinition Height="285"/><RowDefinition Height="14"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Grid ClipToBounds="True"><Grid.Clip><RectangleGeometry Rect="0,0,603,165" RadiusX="20" RadiusY="20"/></Grid.Clip>
+<Canvas Width="603" Height="165">
+<Canvas.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0.1"><GradientStop Color="#12343F"/><GradientStop Color="#135458" Offset=".52"/><GradientStop Color="#2E8D84" Offset="1"/></LinearGradientBrush></Canvas.Background>
+<Ellipse Width="109" Height="109" Fill="#FFB680" Canvas.Left="460" Canvas.Top="28"/>
+<Path Fill="#51AE9E" Data="M 235,165 Q 288,128 356,124 C 443,120 472,71 514,84 Q 562,88 603,42 V165 Z"/>
+<Path Fill="#288578" Data="M 262,165 Q 310,133 378,136 C 455,141 497,82 540,99 Q 581,109 603,74 V165 Z"/>
+<Path Fill="#0F5558" Data="M 215,165 C 300,120 355,152 411,144 C 498,131 515,103 545,115 Q 570,122 603,104 V165 Z"/>
+<Path Fill="#103642" Data="M 293,165 C 389,153 429,173 481,146 C 531,117 557,150 603,125 V165 Z"/>
+<Canvas Name="Contours" IsHitTestVisible="False"/>
+<Path Stroke="#D5FCE8" StrokeThickness="1.8" StrokeDashArray="3,4" Data="M 264,121 C 280,49 393,45 372,83 C 349,123 291,68 433,48"/>
+<Ellipse Canvas.Left="258" Canvas.Top="115" Width="12" Height="12" Stroke="#C8F5E3" StrokeThickness="2"/><Ellipse Canvas.Left="262" Canvas.Top="119" Width="4" Height="4" Fill="#C8F5E3"/>
+<Path Fill="#082F3A" Opacity=".28" Data="M 411,55 543,24 456,110 449,72 Z"/>
+<Path Fill="#FFFCEC" Data="M 397,45 540,18 452,97 443,63 Z"/>
+<Path Fill="#FF7146" Data="M 397,45 540,18 438,57 Z"/>
+<Path Fill="#B73924" Data="M 438,57 540,18 448,68 452,97 Z"/>
+<Path Fill="#FCA66D" Data="M 448,68 540,18 476,87 Z"/>
+</Canvas>
+<StackPanel Margin="24,23,0,0" HorizontalAlignment="Left"><TextBlock Name="Eyebrow" Text="01    /    GUIDE" FontFamily="Cascadia Mono" FontSize="12" Foreground="#B6EAD8"/>
+<TextBlock Name="Headline" Text="Find a control" Foreground="White" FontSize="32" FontWeight="SemiBold" Margin="0,10,0,7"/>
+<TextBlock Name="Sub" Text="Point to a label without clicking." Foreground="#D8F3E9" FontSize="14" TextWrapping="Wrap" Width="242" HorizontalAlignment="Left"/></StackPanel>
+</Grid>
+<Border Grid.Row="2" Style="{StaticResource card}"><Grid><Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="48"/><RowDefinition Height="94"/><RowDefinition Height="15"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<StackPanel Orientation="Horizontal">
+<Button Name="Direct" Content="Direct" Width="82" Margin="0,0,6,0"/><Button Name="Find" Content="Find" Width="74" Margin="0,0,6,0"/><Button Name="Run" Content="Run steps" Width="111" Margin="0,0,6,0"/><Button Name="Draft" Content="Dictate" Width="89" Margin="0,0,6,0"/><Button Name="Ask" Content="Ask AI" Width="88" ToolTip="Ask the offline model about the current window"/>
+</StackPanel>
+<TextBlock Name="Count" Text="0 / 500" Style="{StaticResource label}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+<Grid Grid.Row="1" Margin="0,7,0,7">
+<Button Name="Device" Width="266" HorizontalAlignment="Left" Padding="9,4" Background="#EDF4F1" ToolTip="Choose your recording device"><Grid Width="242"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE720;" VerticalAlignment="Center"/><TextBlock Name="SourceName" Text="Microphone" TextTrimming="CharacterEllipsis" Margin="21,0,20,0" FontSize="13"/><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid></Button>
+<StackPanel Name="Meter" Width="132" Margin="277,0,0,0" HorizontalAlignment="Left" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="Live microphone input level"/>
+<CheckBox Name="VoiceRun" Content="Auto actions" IsChecked="False" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="Execute recognized Direct commands after each pause. Uncheck to review before acting."/><CheckBox Name="AutoGuide" Content="Auto-highlight" IsChecked="True" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="In Find, highlight a spoken match without clicking."/>
+</Grid>
+<Border Grid.Row="2" Background="#F5F8F7" BorderBrush="#CCDBD7" BorderThickness="1" CornerRadius="12" Padding="13,10"><Grid>
+<TextBox Name="Input" Language="en-US" FontFamily="Segoe UI, Nirmala UI" Background="Transparent" Foreground="#102D35" TextWrapping="Wrap" FontSize="17" BorderThickness="0" AcceptsReturn="True" MaxLength="500" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Command or draft"/>
+<TextBlock Name="Hint" IsHitTestVisible="False" Text="What are you looking for?" Foreground="#637C80" FontSize="17" Margin="3,1,0,0" TextWrapping="Wrap"/>
+</Grid></Border>
+<Grid Grid.Row="4">
+<Button Name="Mic" HorizontalAlignment="Left" Background="#EBF0EF" Width="112"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE720;" FontSize="17" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Name="MicTitle" Text="Speak"/></StackPanel></Button>
+<Button Name="Clear" Content="Clear" Margin="121,0,0,0" HorizontalAlignment="Left" Background="Transparent"/>
+<Button Name="Loop" Content="Voice loop" HorizontalAlignment="Left" Margin="207,0,0,0" ToolTip="In Direct, run each spoken task after a pause for up to 60 seconds."/><Button Name="Go" Content="Highlight    →" HorizontalAlignment="Right" MinWidth="156" Background="#106D60" Foreground="White" FontSize="15"/>
+</Grid></Grid></Border>
+<Border Grid.Row="4" Style="{StaticResource card}" Background="#E4EFEA" BorderBrush="#D5E5DD" Padding="20,11">
+<Grid><Grid.RowDefinitions><RowDefinition Height="21"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock Text="SESSION" Style="{StaticResource label}"/><TextBlock Name="Clock" HorizontalAlignment="Right" Style="{StaticResource label}"/>
+<StackPanel Grid.Row="1"><TextBlock Name="State" Text="Ready to start" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,1"/><TextBlock Name="Status" TextWrapping="Wrap" MaxHeight="39" TextTrimming="CharacterEllipsis" Foreground="#37585A" Text="Select a window or open Practice for a guided test."/></StackPanel>
+</Grid></Border>
+</Grid>
+<Border Name="Quick" Grid.Column="2" Style="{StaticResource card}" Padding="18,19">
+<Grid><Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="39"/><RowDefinition Height="*"/><RowDefinition Height="78"/></Grid.RowDefinitions>
+<Button Name="VoiceLab" HorizontalAlignment="Right" Content="Voice test" Padding="12,4" Background="#DFF2E9" ToolTip="Start hands-free in an isolated practice window and try a spoken task"/><TextBlock HorizontalAlignment="Left" Name="QuickTitle" FontSize="20" FontWeight="SemiBold"/>
+<Button Name="Pin" Grid.Row="1" Padding="9,4" Margin="0,2,0,6" Background="#133A41" Foreground="White"><Grid Width="282"><TextBlock Name="Pinned" FontSize="13" Text="Choose a window for screen tasks" TextTrimming="CharacterEllipsis" Margin="0,0,20,0"/><TextBlock Text="⌄" HorizontalAlignment="Right"/></Grid></Button>
+<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"><StackPanel Name="Cards"/></ScrollViewer>
+<StackPanel Grid.Row="3" VerticalAlignment="Bottom"><TextBlock Name="Destination" FontWeight="SemiBold" Foreground="#106D60" FontSize="13" TextWrapping="Wrap"/>
+<TextBlock Text="Web and file writes need review. Pause keeps the mic on. Stop ends speech and screen access." FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#496760"/></StackPanel>
+</Grid></Border>
+<Border Name="Explorer" Grid.Column="2" Style="{StaticResource card}" Padding="18,19">
+<Grid><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="46"/><RowDefinition Height="36"/><RowDefinition Height="44"/><RowDefinition Height="*"/><RowDefinition Height="41"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+<TextBlock Text="Window explorer" FontWeight="SemiBold" FontSize="19"/>
+<Button Name="Refresh" ToolTip="Refresh visible windows" AutomationProperties.Name="Refresh windows" HorizontalAlignment="Right" Padding="10,4" Background="#E7F1EB" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" FontSize="16"/>
+<Button Grid.Row="1" Name="Choose" Background="#133A41" Foreground="White" Padding="10,7" Margin="0,6,0,0"><Grid Width="287"><TextBlock Name="Target" Text="Select a window" Width="250" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Left"/><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid></Button>
+<Grid Grid.Row="2"><CheckBox Name="Watch" VerticalAlignment="Center" HorizontalAlignment="Left" Content="Follow controls" ToolTip="Refresh the selected window's control list every 2 seconds when idle"/><CheckBox Name="Live" VerticalAlignment="Center" HorizontalAlignment="Right" Content="Live text · 60s" ToolTip="Read this window with Windows OCR every 2 seconds for up to a minute"/></Grid>
+<Grid Grid.Row="3"><TextBlock VerticalAlignment="Center" Name="Total" Text="CONTROLS   /   0" Style="{StaticResource label}"/><Button Name="Read" HorizontalAlignment="Right" Padding="11,5" FontSize="13" VerticalAlignment="Center" Content="Read text" ToolTip="Read visible words with Windows OCR in memory"/></Grid>
+<Grid Grid.Row="4" Margin="0,4,0,5"><ListBox Name="Items" Background="White" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Available controls">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Margin" Value="0,0,0,5"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="cell" Padding="11,10" Background="#F3F6F5" CornerRadius="9"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="cell" Property="Background" Value="#DFEAE7"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="cell" Property="Background" Value="#C5ECDB"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+<ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="#1E4247"/><TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="12" Foreground="#496760" Margin="8,1,0,0"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+<StackPanel Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center"><Canvas Width="116" Height="85">
+<Ellipse Fill="#E8F3EE" Width="81" Height="81" Canvas.Left="17"/><Path Data="M 15,22 H90 V67 H15 Z" Fill="White" Stroke="#457673" StrokeThickness="2" StrokeLineJoin="Round"/><Path Data="M15,32 H90 M21,27 H25 M28,27 H32 M35,27 H39" Stroke="#457673" StrokeThickness="2"/><Path Data="M 30,43 H64 M30,51 H53" Stroke="#94BFB4" StrokeThickness="4"/><Path Fill="#FF8050" Stroke="#A83A21" StrokeThickness="1" Data="M68,43 101,57 88,61 97,74 88,79 79,64 70,74 Z"/>
+</Canvas><TextBlock Name="EmptyTitle" Text="No window selected" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,12,0,5"/>
+<TextBlock Name="EmptyText" Text="Choose an open app to see its&#x0a;buttons and fields here." TextAlignment="Center" Foreground="#5E7576" TextWrapping="Wrap" Width="260"/></StackPanel>
+</Grid>
+<TextBlock Grid.Row="5" Name="Tip" VerticalAlignment="Center" Text="Double-click a control to find it." Foreground="#536F71" FontSize="13"/>
+<Border Grid.Row="6" BorderThickness="0,1,0,0" BorderBrush="#E3EBE7"><CheckBox Name="Model" Content="Smart matching  ·  on device" IsChecked="True" VerticalAlignment="Bottom" ToolTip="Use the bundled MiniLM model for unmatched Find phrases. Runs on this PC."/></Border>
+</Grid>
+</Border></Grid>
+<Grid Grid.Row="2"><TextBlock VerticalAlignment="Bottom" Name="Hot" Style="{StaticResource label}" Text="Ctrl + Alt + F8   /   Stop anywhere"/><TextBlock Name="Foot" Text="No capture   ·   Microphone off" Foreground="#486867" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Bottom"/></Grid>
+</Grid>
+<Grid Name="Welcome" Visibility="Collapsed" Background="#DF10343E">
+<Border Width="630" VerticalAlignment="Center" Background="White" Padding="29,23" CornerRadius="22">
+<StackPanel>
+<TextBlock Text="LOCALPILOT    /    SETUP" Foreground="#106D60" FontFamily="Cascadia Mono" FontSize="13"/>
+<TextBlock Text="Choose how to use LocalPilot" FontSize="27" FontWeight="SemiBold" Margin="0,5,0,5"/>
+<TextBlock Text="Typed search works without a microphone. You can change these choices anytime in Setup." TextWrapping="Wrap" Foreground="#486867"/>
+<Border Background="#F0F6F3" CornerRadius="14" Padding="17" Margin="0,14,0,12">
+<StackPanel>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Text="Speech language" FontWeight="SemiBold" Margin="0,0,0,6"/>
+<ComboBox Name="SetupLang" Padding="8,7" FontFamily="Segoe UI, Nirmala UI"><ComboBoxItem Content="English"/><ComboBoxItem Content="हिन्दी"/><ComboBoxItem Content="ગુજરાતી"/></ComboBox></StackPanel>
+<StackPanel Grid.Column="2"><TextBlock Text="Microphone" FontWeight="SemiBold" Margin="0,0,0,6"/><ComboBox Name="SetupDevice" Padding="8,7"/></StackPanel></Grid>
+<CheckBox Name="Permission" Content="Allow LocalPilot to use my microphone for voice commands and tests" FontSize="14" FontWeight="SemiBold" Margin="0,17,0,5"/>
+<TextBlock Text="Auto actions is separate and starts off. This test checks speech locally. No command is sent." TextWrapping="Wrap" Foreground="#476364" FontSize="13"/>
+<Grid Margin="0,12,0,8"><Button Name="TestMic" Content="Test microphone" HorizontalAlignment="Left" Width="165" Background="#133A41" Foreground="White"/>
+<ProgressBar Name="TestLevel" Margin="182,0,0,0" Maximum="1" Height="9" Foreground="#148B72" Background="#CCDCD6" BorderThickness="0"/></Grid>
+<TextBlock Name="TestNote" TextWrapping="Wrap" MinHeight="40" MaxHeight="62" TextTrimming="CharacterEllipsis" Foreground="#15554F"/>
+<StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Button Name="Privacy" Content="Windows microphone settings" Background="White" FontSize="13"/><Button Name="Rescan" Content="Refresh devices" Background="White" FontSize="13" Margin="8,0,0,0"/></StackPanel>
+</StackPanel></Border>
+<Grid Margin="0,0,0,10">
+<StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Open from Desktop" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock Text="Ctrl  +  Alt  +" VerticalAlignment="Center" Margin="24,0,8,0"/>
+<ComboBox Name="OpenKey" Width="65" SelectedIndex="0" Padding="8,5"><ComboBoxItem Content="P"/><ComboBoxItem Content="Y"/><ComboBoxItem Content="U"/><ComboBoxItem Content="I"/><ComboBoxItem Content="B"/></ComboBox></StackPanel>
+<Button Name="CreateKey" Content="Set shortcut" HorizontalAlignment="Right" ToolTip="Create a Desktop shortcut so you can open LocalPilot even when it is closed."/></Grid>
+<TextBlock Text="Other access" FontWeight="SemiBold" FontSize="15"/>
+<TextBlock Text="Review online requests before sending. File search checks names in four personal folders. Choosing a window reads its controls. Capturing its pixels needs separate permission." TextWrapping="Wrap" Foreground="#486867" FontSize="13" Margin="0,4,0,15"/>
+<Grid><Button Name="Skip" Content="Use typing only" HorizontalAlignment="Left"/><Button Name="SaveSetup" Content="Save and continue    →" HorizontalAlignment="Right" Background="#106D60" Foreground="White"/></Grid>
+</StackPanel></Border></Grid>
+</Grid></Viewbox>
+</Window>
+
