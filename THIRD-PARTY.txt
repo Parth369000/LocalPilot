@@ -1,9 +1,10 @@
-LocalPilot 0.8 | Required local runtime components and upstream provenance
+LocalPilot 0.9 | Required local runtime components and upstream provenance
 
 The source tree omits weights and binaries. Paths below refer to the
 external LocalPilot 0.7 bundle or to assembled output after a local build.
 Versions and upstream claims come from that bundle and were not reverified.
-No license for the LocalPilot application itself is granted by this notice.
+This notice covers third-party components only. LocalPilot itself is under the
+MIT license in the LICENSE file of its source repository.
 
 Qwen/Qwen3-0.6B-GGUF, Qwen Team. Apache 2.0, Brain/Apache-2.0.txt.
 https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a
@@ -55,6 +56,12 @@ https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onn
 https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-gu-onnx/tree/2042e7df6f2cbcffc4c1046b2122da77ad5d8ceb
 MIT licenses indicated by model cards. See Speech/Models/Indic-MIT.txt.
 Weights, vocabularies and configs used as exported.
+
+NEXT BUILD ONLY
+English speech: NVIDIA parakeet-tdt-0.6b-v2, int8 ONNX export. In Speech/Models/en-next.
+Thinking and pictures: Qwen3.5-4B, Q4_K_M GGUF, and its image projector. In Brain/next.
+llama.cpp b13709 Windows Vulkan build. MIT, see Brain/llama-license.txt.
+Check each model card for its license before sharing this build.
 
 TEST DATA ONLY
 Google FLEURS, Conneau et al., CC BY 4.0. English US, Hindi IN, Gujarati IN.

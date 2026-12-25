@@ -28,6 +28,10 @@ internal static class Checks {
                 catch{return c.IsCancellationRequested;}
             }
         });
+        test("Deliberate local answer",()=>{
+            var answer=Intelligence.Ask("Think through which is larger, 4 or 8? Give only the number.",null,ct);
+            logs.Add("REPLY  "+answer);return answer.Trim().TrimEnd('.')=="8";
+        });
         var target=new Target{Name="Example"};
         test("Read-only model cannot supply a verb",()=>{try{Flow.Plan(target,"Focus mode",items);return false;}catch{return true;}});
         test("Speech-friendly workflow",()=>Flow.Plan(target,"Could you disable focus mode and enable quiet hours then press Increase",items).Count==3);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -57,7 +58,7 @@ internal static class WindowAgent {
     internal static Target Resolve(List<Target> windows,string name,Target active){
         if(name==""||name=="@previous"){
             var t=name==""?active:lastMinimized;
-            if(t!=null&&windows.Any(x=>x.H==t.H&&x.Pid==t.Pid&&x.Title==t.Title&&x.Name==t.Name))return t;
+            if(t!=null&&windows.Any(x=>x.H==t.H&&x.Pid==t.Pid&&x.Title==t.Title&&x.Name==t.Name&&x.Birth==t.Birth))return t;
             throw new Exception("Window unavailable. Say the app name, for example “maximize Chrome”.");
         }
         var key=Alias(name);
@@ -71,10 +72,13 @@ internal static class WindowAgent {
     }
     static void Check(Target t){
         int pid;
-        if(GetWindowThreadProcessId(t.H,out pid)==0||pid!=t.Pid||!IsWindowVisible(t.H)||!IsWindowEnabled(t.H))
+        if(t.Birth!=0)using(var actual=Process.GetProcessById(t.Pid)){
+            if(actual.StartTime.ToUniversalTime().Ticks!=t.Birth)throw new Exception("App restarted. Select it again.");
+        }
+        if(GetWindowThreadProcessId(t.H,out pid)==0||pid!=t.Pid||!IsWindowVisible(t.H)||!IsWindowEnabled(t.H)||Desk.Title(t.H)!=t.Title)
             throw new Exception("Window changed or blocked. Try again.");
     }
-    internal static async Task<string> Execute(Command c,Target active,CancellationToken ct,uint? baseline=null){
+    internal static async Task<string> Execute(Command c,Target active,CancellationToken ct,uint? baseline=null,IntPtr origin=default(IntPtr)){
         ct.ThrowIfCancellationRequested();
         uint stamp=baseline??Executor.Stamp();
         var parts=c.Value.Split(new[]{'|'},2);
@@ -82,10 +86,14 @@ internal static class WindowAgent {
         if(c.Kind!="Window"||op<0||op>=verbs.Length)throw new Exception("Unknown window command.");
         var t=Resolve(Desk.Windows(true),parts[1],active);
         Check(t);ct.ThrowIfCancellationRequested();Executor.Unchanged(stamp);
+        if(origin!=IntPtr.Zero&&Desk.GetForegroundWindow()!=origin)throw new Exception("Focus changed. Check the intended window.");
         if(op==3){
             if(IsIconic(t.H))ShowWindowAsync(t.H,9);
             await Task.Delay(90,ct);
-            Check(t);ct.ThrowIfCancellationRequested();Executor.Unchanged(stamp);Desk.SetForegroundWindow(t.H);
+            Check(t);ct.ThrowIfCancellationRequested();Executor.Unchanged(stamp);
+            var current=Desk.GetForegroundWindow();
+            if(origin!=IntPtr.Zero&&current!=origin&&current!=t.H)throw new Exception("Focus changed. Check the intended window.");
+            Desk.SetForegroundWindow(t.H);
         }else ShowWindowAsync(t.H,op==0?6:op==1?3:9);
         for(int i=0;i<20;i++){
             await Task.Delay(60,ct);Check(t);Executor.Unchanged(stamp);

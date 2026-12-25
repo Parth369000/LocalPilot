@@ -1,14 +1,29 @@
-# LocalPilot 0.8 acceptance plan
+# LocalPilot 0.9 acceptance plan
 
-**Planned checks.** No 0.8 executable, test script, live microphone or screen test has been run for this plan. Results from 0.7 do not establish 0.8 behavior. Mark each case **pass**, **fail**, **blocked** or **not run**. Record the build, Windows version, display scale, language, elapsed time, expected and actual state, and any unexpected actions. Use synthetic content only.
+The [offline results](OFFLINE-RESULTS.md) separate runs on this laptop from cases still needing live verification. A pass with synthetic audio does not establish physical microphone performance. Use disposable test data.
 
 ## Permission and test order
 
 Ask before each stage unless permission already covers that exact work. Keep the original 0.7 installation, desktop links and preferences intact. Use a separate, writable local test folder outside synced storage. Avoid running two versions concurrently during shortcut tests.
 
-1. **Local build and fixture checks.** Proposed software is LocalPilot 0.8 from this folder's C# and XAML, built with the installed Microsoft .NET Framework compiler and local build instructions. Reuse NAudio, Speech, Language and Brain from the sibling `LocalPilot-Studio-0.7` package. Component origins are in [THIRD-PARTY.txt](THIRD-PARTY.txt). Request permission to run the build script, new executable and named checks. Start with `LocalPilot.exe --policy-test` using synthetic fixtures. Treat a failed policy check as a release blocker. No download, account or paid API is needed.
+1. **Local build and fixture checks.** Proposed software is LocalPilot 0.9 from this folder's C# and XAML, built with the installed Microsoft .NET Framework compiler and local build instructions. Reuse NAudio, Speech, Language and Brain from the sibling `LocalPilot-Studio-0.7` package. Component origins are in [THIRD-PARTY.txt](THIRD-PARTY.txt). Request permission to run the build script, new executable and named checks. Start with `LocalPilot.exe --policy-test` using synthetic fixtures. Treat a failed policy check as a release blocker. No download, account or paid API is needed.
 2. **Isolated integration.** Ask before running further checks. Run one switch per launch. Check exit code and result records, which can overwrite reports beside the binary. Start with `--setup-test`, `--direct-test` and `--offline-test` for temporary preferences, files and local inference. With desktop interaction approved, use `--agent-test`, `--voice-action-test` and `--handsfree-test` for temporary notes, window changes and synthetic speech in practice. Authorize practice-window capture before `--test`, which exercises UI Automation and Windows OCR. The old speaker-to-microphone command line path was removed. Use the visible Voice test only after mic approval.
 3. **Live validation.** Ask separately for real microphone input, selected-window captures and ordinary app control. Use Windows Calculator and an unsaved Notepad scratch window with no private tabs. Keep networking disabled for local cases. Test browser review by canceling. A real outbound query needs specific permission for the browser, site and exact public test phrase. No credentials, installs, desktop shortcut changes or deployment are part of this plan.
+
+## Additional 0.9 coverage
+
+Run `--speech-pipeline-test` for ten commands synthesized by Windows, with no live input or dispatch. Expect the exact requested action and original review policy. An added correction review counts as a miss in this strict check. Keep any query requiring edits in the failure count. Test the query editor manually by correcting a word and canceling. No browser should open.
+
+Run `--planner-test` for local app suggestions and a synthetic selected control. Use `--scroll-test` for a separate scrollable fixture. The main `--handsfree-test` uses generated speech with the in-app practice target, followed by explicitly injected text events for corrections, clipped words, a missing topic and stale input. These switches write test records in the output directory. `--speech-test` can take the path to a private test directory with the six FLEURS samples and en2.pcm. No test needs microphone permission.
+
+- In Direct with Auto actions on, say “search for”, pause, then say “how to make tea”. Check the exact destination and query at review. Cancel. Repeat with a different focus and with a 36-second delay. Never reuse the old phrase after a context change.
+- With a disposable target, say an incomplete command, wait for the cutoff, and then say “click Increase”. The incomplete phrase must not act. Only a fresh complete instruction may change the counter. A stray “you” must not replace a useful transcript.
+- Try hold-to-talk using Ctrl+Alt+F6. Pause in the middle. Release, edit and submit deliberately. Losing focus, using Stop or denying voice access must prevent any automatic input.
+- With the target disconnected, start hands-free in a disposable foreground window. Ask what is selected. Cancel its permission dialog. Verify no UI Automation scan or pixels. Try again and approve access to names and states. A second app must need a new selection.
+- Try a disposable form with a tab that reveals a checkbox. Request both steps in order. Approve only the first. Check the first state, cancel the second, then try again with the field moved. Never continue from a stale observation.
+- In the approved practice window, request “type Hello into the Draft field”. Check the exact field, preview and readback. Repeat to verify no overwrite. Never send Enter.
+- Test “set a timer for 30 seconds”, query remaining time, cancel it, then test Stop. A review or other command should not be displaced by expiry. Keep the app open.
+- With explicit permission for ordinary apps, close test instances and request “open Notepad then maximize it”. Verify a newly created window, exact process identity and resulting state. If an instance already exists, confirm refusal before dispatch. No personal documents should be open.
 
 ## Manual acceptance cases
 

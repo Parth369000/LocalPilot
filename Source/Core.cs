@@ -62,7 +62,18 @@ internal static class Desk {
     [DllImport("user32.dll")] internal static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
     [DllImport("user32.dll")] internal static extern bool GetWindowRect(IntPtr h,out Bounds b);
     [StructLayout(LayoutKind.Sequential)] internal struct Bounds{public int L,T,R,B;}
-    static string Title(IntPtr h){StringBuilder s=new StringBuilder(512);GetWindowText(h,s,s.Capacity);return s.ToString();}
+    internal static string Title(IntPtr h){StringBuilder s=new StringBuilder(512);GetWindowText(h,s,s.Capacity);return s.ToString();}
+    internal static Target Current(IntPtr h){
+        int pid;
+        if(h==IntPtr.Zero||GetForegroundWindow()!=h||GetWindowThreadProcessId(h,out pid)==0||
+           pid==0||pid==Process.GetCurrentProcess().Id)return null;
+        string title=Title(h);
+        if(String.IsNullOrWhiteSpace(title)||title=="Program Manager"||title.Length>=511)return null;
+        using(var process=Process.GetProcessById(pid)){
+            var t=new Target{H=h,Pid=pid,Title=title,Name=process.ProcessName,Birth=process.StartTime.ToUniversalTime().Ticks};
+            Check(t);return t;
+        }
+    }
     public static List<Target> Windows(bool includeMinimized=false){
         int me=Process.GetCurrentProcess().Id;
         var result=new List<Target>();
@@ -141,6 +152,8 @@ internal static class Desk {
     }
     public static string Block(Target t,Item a,string verb){
         if(verb=="show")return "Guide only. No action requested.";
+        if(Regex.IsMatch(a.Name,@"(?i)(?:पासवर्ड|गुप्त|भुगतान|भेजें|भेजो|हटाएं|हटाएँ|मिटाएं|खरीद|सबमिट|अनुमति|पुष्टि|सहेजें|डाउनलोड|अपलोड|इंस्टॉल|પાસવર્ડ|ગુપ્ત|ચુકવણી|મોકલો|કાઢી નાખો|કાઢો|ખરીદ|સબમિટ|મંજૂરી|પુષ્ટિ|સાચવો|ડાઉનલોડ|અપલોડ|ઇન્સ્ટોલ|\b(?:otp|passcode|approve|agree|subscribe|checkout|deposit|withdraw|unlock|verify)\b)"))
+            return "Sensitive control. Use the app manually.";
         if(Regex.IsMatch(t.Name,@"(?i)^(cmd|powershell|pwsh|windowsterminal|regedit|taskmgr|consent|credentialuiBroker|mmc|securityhealthsystray|explorer|systemsettings|keepass.*|1password|bitwarden)$"))
             return "Guide only for this application.";
         if(Regex.IsMatch(a.Name,@"(?i)\b(send|submit|pay|buy|purchase|checkout|transfer|delete|remove|erase|format|sign|log in|login|password|install|publish|share|upload|download|confirm|allow|run|close|save|discard|reset|exit|order|ok|yes|accept|authorize|grant|unsubscribe|uninstall|shut down|restart)\b"))
@@ -157,8 +170,15 @@ internal static class Desk {
         if(matches.Count!=1)throw new Exception("Control moved or changed. Preview again.");
         return matches[0];
     }
+    internal static Item FreshForAction(List<Item> list,Item old){
+        var current=Fresh(list,old);
+        if(String.IsNullOrEmpty(old.Key)||current.Kind!=old.Kind||current.Name!=old.Name||
+           list.Count(x=>String.Equals(x.Name,old.Name,StringComparison.OrdinalIgnoreCase))!=1)
+            throw new Exception("Control changed or became ambiguous. Review again.");
+        return current;
+    }
     public static string Act(Target t,Item old,string verb,CancellationToken ct,uint? stamp=null){
-        var a=Fresh(Scan(t,ct),old);
+        var a=FreshForAction(Scan(t,ct),old);
         var block=Block(t,a,verb);if(block!="")throw new Exception(block);
         object pattern;
         if(!a.Element.TryGetCurrentPattern(verb=="click"?InvokePattern.Pattern:verb=="select"?SelectionItemPattern.Pattern:TogglePattern.Pattern,out pattern))

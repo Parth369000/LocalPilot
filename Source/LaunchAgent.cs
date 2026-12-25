@@ -57,7 +57,10 @@ internal static class LaunchAgent {
             case "display settings":case "brightness settings":case "डिस्प्ले सेटिंग्स":case "ડિસ્પ્લે સેટિંગ્સ":return Settings("display","Display");
             case "maps":case "google maps":case "गूगल मैप्स":case "ગૂગલ મેપ્સ":return new Command("Web","https://www.google.com/maps/","Maps");
             case "google drive":case "गूगल ड्राइव":case "ગૂગલ ડ્રાઇવ":return new Command("Web","https://drive.google.com/","Drive");
-            case "whatsapp web":case "whatsapp":case "what's app":case "व्हाट्सएप":case "વોટ્સએપ":return new Command("Web","https://web.whatsapp.com/","WhatsApp Web");
+            case "whatsapp web":return new Command("Web","https://web.whatsapp.com/","WhatsApp Web");
+            case "whatsapp":case "what's app":case "what’s app":case "what's up":case "whats up":case "व्हाट्सएप":case "વોટ્સએપ":
+                // The installed app first. The website only when there is no app.
+                return InstalledApps.Open("WhatsApp")??new Command("Web","https://web.whatsapp.com/","WhatsApp Web");
             default:return null;
         }
     }

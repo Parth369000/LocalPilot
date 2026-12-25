@@ -12,7 +12,31 @@ internal static class PolicyTests {
         Action<bool,string> check=(ok,what)=>{if(!ok)throw new Exception(what);lines.Add("PASS  "+what);};
         try{
             SpeechRepairTests.Run(check);
+            check(Shell.PassedExercise(true,true,0,1)&&!Shell.PassedExercise(true,true,1,1)&&
+                !Shell.PassedExercise(true,false,0,1)&&!Shell.PassedExercise(false,true,0,1)&&
+                !Shell.PassedExercise(true,true,null,1),"Practice completion needs a dispatched increase and an exact counter change");
+            DialogueTests.Run(check);
+            ScrollAgent.Tests();check(true,"Multilingual scroll and direction evidence");
+            AppSequence.Tests();check(Command.Parse("Open Notepad then maximize it").Kind=="AppSequence","Reviewed app sequences");
+            TimeAgent.Tests();check(Command.Parse("set a timer for five minutes").Kind=="Time","Local time and timers");
+            NaturalSpeechTests.Run();check(true,"Natural phrasing and literal content");
+            EndpointTests.Run();check(true,"Voice endpoint, truncation and negative noise boundaries");
+            CaptureTests.Run(check);
+            UpgradeTests.Run(check);
+            NextTests.Run(check);
+            ChatTests.Run(check);
+            ReadbackTests.Run();check(true,"Bounded readback of delayed state");
+
             GroundingTests.Run(check);
+            check(SpeechIntent.SessionWord("never mind")=="dismiss" && SpeechIntent.SessionWord("cancel that")=="stop" && SpeechIntent.SessionWord("skip that")=="dismiss"
+                && SpeechIntent.SessionWord("stop")=="stop" && SpeechIntent.SessionWord("search for cats")=="",
+                "Dismiss words recognized only as pending-choice control; stop words without matching normal commands");
+            check(SpeechIntent.BlockWhileDispatching("click increase",true,true)
+                && !SpeechIntent.BlockWhileDispatching("stop",true,true)
+                && !SpeechIntent.BlockWhileDispatching("no actually click decrease",true,true)
+                && !SpeechIntent.BlockWhileDispatching("click increase",true,false)
+                && !SpeechIntent.BlockWhileDispatching("click increase",false,true),
+                "During dispatch only stop/corrections bypass busy guard");
             foreach(var s in new[]{"random private phrase","copy my files","open cmd.exe","delete all files","https://invalid.example/"}){
                 var request=Command.Parse(s);
                 check(request.Kind=="Help"&&!request.Explicit,"Unmarked or unsupported input remains local");

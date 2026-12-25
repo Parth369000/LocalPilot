@@ -9,16 +9,19 @@ namespace LocalPilot {
 internal static class Shortcut {
     internal const int Wake=0x8032;
     [DllImport("user32.dll")]static extern bool PostMessage(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string kind,string title);
+    [DllImport("user32.dll")]static extern int GetWindowThreadProcessId(IntPtr h,out int pid);
     [DllImport("user32.dll")]static extern bool AllowSetForegroundWindow(int process);
     internal static bool WakeExisting(){
         using(var me=Process.GetCurrentProcess()){
-            foreach(var p in Process.GetProcessesByName(me.ProcessName))using(p){
-                try{
+            // A hidden bar has no main window, so look at every top-level window.
+            for(var h=FindWindowEx(IntPtr.Zero,IntPtr.Zero,null,null);h!=IntPtr.Zero;h=FindWindowEx(IntPtr.Zero,h,null,null)){
+                int id;if(!Desk.Title(h).StartsWith("LocalPilot   /   Studio",StringComparison.Ordinal)||GetWindowThreadProcessId(h,out id)==0)continue;
+                try{using(var p=Process.GetProcessById(id)){
                     if(p.Id==me.Id||p.SessionId!=me.SessionId||!string.Equals(p.MainModule.FileName,Assembly.GetExecutingAssembly().Location,StringComparison.OrdinalIgnoreCase))continue;
-                    if(!p.MainWindowTitle.StartsWith("LocalPilot   /   Studio")||p.MainWindowHandle==IntPtr.Zero)continue;
                     AllowSetForegroundWindow(p.Id);
-                    if(PostMessage(p.MainWindowHandle,Wake,IntPtr.Zero,IntPtr.Zero))return true;
-                }catch{}
+                    if(PostMessage(h,Wake,IntPtr.Zero,IntPtr.Zero))return true;
+                }}catch{}
             }
         }
         return false;

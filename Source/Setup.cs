@@ -40,7 +40,7 @@ internal sealed class Settings {
     }
 }
 internal sealed partial class Shell {
-    readonly string settingsFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LocalPilot","preferences-08.txt");
+    readonly string settingsFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LocalPilot","preferences-09.txt");
     bool voiceAllowed,settingUp,loadedPrefs;
     SpeechSession probe;
     readonly DispatcherTimer testClock=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
@@ -61,10 +61,10 @@ internal sealed partial class Shell {
         testClock.Tick+=(s,e)=>{
             if(probe==null)return;
             C<ProgressBar>("TestLevel").Value=probe.Meter;
-            if(elapsed.Elapsed.TotalSeconds>8&&!probe.Draining)probe.Finish();
-            if(elapsed.Elapsed.TotalSeconds>30){EndTest("Test timed out. Try another microphone.");return;}
+            if(elapsed.Elapsed.TotalSeconds>=8&&!probe.Draining)probe.Finish(true);
+            if(elapsed.Elapsed.TotalSeconds>30){EndTest("Speech processing timed out. Microphone off. Try again.");return;}
             if(probe.Draining)L("TestNote").Text="Microphone off. Checking speech on this PC…";
-            else if(probe.Speaking)L("TestNote").Text="Receiving speech. Pause to finish.";
+            else L("TestNote").Text="Listening · "+probe.InputHint+(probe.Speaking?" · Pause to finish.":" · Say a short sentence, then pause.");
         };
         if(args.Contains("--layout")){
             if(args.Contains("--welcome"))OpenSetup();
@@ -92,6 +92,7 @@ internal sealed partial class Shell {
     void OpenSetup(){
         if(review||settingUp)return;
         if(w.IsLoaded){if(w.WindowState==WindowState.Minimized)w.WindowState=WindowState.Normal;w.Activate();}
+        if(bar){LeaveBar();backToBar=true;}
         RevokeScreen();live.IsChecked=false;watch.IsChecked=false;Reset();settingUp=true;
         C<Grid>("Studio").IsEnabled=false;C<Grid>("Welcome").Visibility=Visibility.Visible;
         langs.SelectedIndex=language=="gu"?2:language=="hi"?1:0;
@@ -107,6 +108,13 @@ internal sealed partial class Shell {
         C<ProgressBar>("TestLevel").Value=0;B("TestMic").Content="Test microphone";
         L("TestNote").Text=note;L("TestNote").ToolTip=note;
     }
+    internal static string ProbeResult(string reason,string hint,string words,bool cutoff){
+        if(cutoff)return "Eight-second limit reached during audio. Try a shorter phrase, then pause in a quiet room.";
+        if(reason!="")return reason;
+        if(String.IsNullOrWhiteSpace(words)||Dialogue.Fragment(words))
+            return hint+" · No complete phrase. Check the language and try a short sentence.";
+        return "Heard “"+words+"” · Check that the words match what you said.";
+    }
     void TestMic(){
         if(probe!=null){EndTest("Test stopped. Microphone off.");return;}
         var choice=devices.SelectedItem as AudioDevice;
@@ -116,19 +124,27 @@ internal sealed partial class Shell {
             var session=new SpeechSession(SetupLanguage,false);probe=session;
             string result="";
             session.Transcript=(line,final)=>{if(final)result=line;};
-            session.Ended=why=>Say(()=>{if(probe==session)EndTest(why==""?"Test passed. Heard “"+result+"”":why);},rev);
-            session.Start(choice.Number,8);elapsed.Restart();testClock.Start();
-            B("TestMic").Content="Stop test";L("TestNote").Text="Listening for up to eight seconds. Say a sentence in the selected language.";
+            session.Ended=why=>Say(()=>{
+                if(probe==session)EndTest(ProbeResult(why,session.InputHint,result,session.LastTruncated));
+            },rev);
+            B("TestMic").Content="Stop test";L("TestNote").Text="Loading the local recognizer. Wait for Listening.";
+            session.Start(choice.Number,8,()=>Say(()=>{
+                if(probe!=session||session.Draining)return;
+                elapsed.Restart();testClock.Start();
+                L("TestNote").Text="Listening for up to eight seconds. Say a sentence in the selected language.";
+            },rev));
         }catch(Exception ex){EndTest("Could not start. Check Windows microphone settings, refresh devices and retry. "+ex.Message);}
     }
     void SaveSetup(bool enable){
         var choice=devices.SelectedItem as AudioDevice;if(enable&&choice==null)return;
         EndTest("");voiceAllowed=enable;selectedDevice=choice;ShowDevice();Switch(SetupLanguage);
+        RefreshKeys();
         C<CheckBox>("VoiceRun").IsChecked=false;
         loadedPrefs=true;bool ok=Remember();
         if(!ok&&File.Exists(settingsFile)){L("TestNote").Text="Could not update saved settings. Check permissions for "+settingsFile;return;}
         settingUp=false;C<Grid>("Welcome").Visibility=Visibility.Collapsed;C<Grid>("Studio").IsEnabled=true;input.Focus();
         Status(enable?"Voice enabled":"Typing only",!ok?"Preferences could not be saved. These choices last for this session.":enable?"Enable Auto actions in Direct for spoken tasks. F4 listens once.":"Press Enter to submit. Use Setup to enable your microphone.");
+        if(backToBar){backToBar=false;EnterBar();Summon();}
     }
 }
 }

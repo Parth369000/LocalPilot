@@ -9,7 +9,15 @@ internal static class SpeechIntent {
     }
     public static string SessionWord(string line){
         var s=Clean(line);
-        if(Phrases.StopWord(s)||Regex.IsMatch(s,@"^(?:stop listening|end session|stop pilot|stop everything|cancel task|सुनना बंद करो|સાંભળવાનું બંધ કરો)$"))return "stop";
+        s=Regex.Replace(s,@"^(?:(?:hey |okay )?(?:local ?pilot|pilot)[, ]+)?(?:please |कृपया |કૃપા કરીને )?","");
+        s=Regex.Replace(s,@"(?:,? please| now)$","");
+        // The English recognizer occasionally repeats the last consonant.
+        // Only normalize a standalone session control, never search or draft content.
+        if(Regex.IsMatch(s,@"^s+t+o+p+(?: (?:listening|listen|recording|pilot|everything|the task|the session))?$"))return "stop";
+        // Dismiss only the current pending clarification/choice. Never used for an executing task.
+        // "cancel that" is intentionally treated as stop (safer during execution).
+        if(Regex.IsMatch(s,@"^(?:never ?mind|skip that|forget it|forget that|drop it)$"))return "dismiss";
+        if(Phrases.StopWord(s)||Regex.IsMatch(s,@"^(?:stop listening|end session|stop pilot|stop everything|cancel (?:task|that|it)|सुनना बंद (?:करो|कर दो|कर दीजिए)|સાંભળવાનું બંધ (?:કરો|કરી દો|કરી આપો))$"))return "stop";
         if(Regex.IsMatch(s,@"^(?:pause listening|pause actions|pause commands|pause session|hold on|थोड़ा रुको|थोड़ी देर रुको|થોડી વાર રોકો|થોભો)$"))return "pause";
         if(Regex.IsMatch(s,@"^(?:resume listening|resume actions|resume commands|resume|continue listening|फिर से सुनो|दोबारा सुनो|ફરી સાંભળો|ફરી શરૂ કરો)$"))return "resume";
         return "";
@@ -22,7 +30,7 @@ internal static class SpeechIntent {
         // A payload can begin with a correction word. Never parse it as an instruction.
         if(Regex.IsMatch(text,@"^(?:search|find|ask|look up|youtube|you tube|google|web|write|type|take a note|make a note|create a note|नोटपैड में लिखो|નોટપેડમાં લખો|सर्च|खोजो|पूछो|સર્ચ|શોધો|પૂછો)(?:[ :]|$)",Opt))return true;
         var c=Command.Parse(text);
-        return c.Kind=="Note"||c.Kind=="Ask"||c.Kind=="Files"||c.Kind=="Browser"||
+        return c.Kind=="Note"||c.Kind=="Field"||c.Kind=="Ask"||c.Kind=="ScreenAsk"||c.Kind=="Files"||c.Kind=="Browser"||
             (c.Kind=="Web"&&c.Value.Contains("?"))||
             Regex.IsMatch(text,@" (?:सर्च करो|खोजो|खोजें|શોધો|સર્ચ કરો)[.!?।]*$",Opt);
     }
@@ -62,6 +70,16 @@ internal static class SpeechIntent {
         return prior.Kind!=next.Kind||prior.Label!=next.Label||
             !string.Equals(prior.Value,next.Value,StringComparison.OrdinalIgnoreCase);
     }
+
+    // While a spoken command is executing, ignore new non-control utterances so
+    // they cannot replace the visible transcript or be queued as stale work.
+    // Stop/cancel remains available. A full correction can still interrupt.
+    public static bool BlockWhileDispatching(string line, bool directMode, bool dispatching){
+        if(!directMode||!dispatching)return false;
+        string replacement; bool across;
+        if(Repair(line, out replacement, out across)) return false;
+        return SessionWord(line)!="stop";
+    }
     public static string Preview(string s){
         if(s.Length>500)return "Hearing speech";
         if(SessionWord(s)!="")return "Session control";
@@ -85,7 +103,7 @@ internal sealed partial class Shell {
     Button pauseButton;
     void PauseActions(bool value){
         if(mode!="Direct"||mic==null||!loop||value==paused)return;
-        paused=value;interim="";ClearContext();
+        paused=value;interim="";ClearContext();ClearTurn();
         // Commands captured before a pause or before a manual resume must not
         // arrive from the decoder and run after resuming.
         invalidSpeechThrough=Math.Max(invalidSpeechThrough,mic.CurrentSerial);
@@ -110,10 +128,20 @@ internal sealed partial class Shell {
     bool HandleSpeechControl(string line,bool final){
         if(mode=="Draft")return false;
         var word=SpeechIntent.SessionWord(line);
-        if(word=="stop"&&(final||loop)){Stop();return true;}
+        if(word=="stop"&&(final||loop)){
+            bool practice=labTarget!=null&&!simulating;
+            Stop();
+            if(practice)Status("Voice test stopped","Spoken Stop detected. Microphone off.");
+            return true;
+        }
         if(mode!="Direct")return false;
         if(word=="pause"||word=="resume"){
             if(final){if(loop)PauseActions(word=="pause");else Stop();}
+            return true;
+        }
+        if(word=="dismiss"&&final&&pending!=null&&!dispatching&&!busy){
+            ClearTurn();
+            Report("Cancelled suggestion","Listening for a new task.");
             return true;
         }
         return paused;

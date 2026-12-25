@@ -98,17 +98,66 @@ internal class Program {
             File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-results.txt"),log);
         }
     }
+    // Runs Voice.exe's isolated PCM-preprocess checks (no model load, mic, files or network).
+    static int VoicePreprocessTest(){
+        var lines=new List<string>();int code=1;
+        try{
+            var psi=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"Speech\Voice.exe"),"--preprocess-test"){
+                UseShellExecute=false,RedirectStandardOutput=true,CreateNoWindow=true,
+                StandardOutputEncoding=System.Text.Encoding.UTF8
+            };
+            using(var proc=Process.Start(psi)){
+                string line;while((line=proc.StandardOutput.ReadLine())!=null)lines.Add(line);
+                proc.WaitForExit(15000);
+                code=proc.HasExited&&proc.ExitCode==0&&lines.Count>=10&&!lines.Any(l=>l.StartsWith("FAIL"))?0:1;
+            }
+        }catch(Exception e){lines.Add("FAIL  "+e.Message);}
+        File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"voice-preprocess-tests.txt"),lines);
+        return code;
+    }
+    // Runs Voice.exe's isolated CTC beam-decode checks (no model load, mic, files or network).
+    static int VoiceDecodeTest(){
+        var lines=new List<string>();int code=1;
+        try{
+            var psi=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"Speech\Voice.exe"),"--decode-test"){
+                UseShellExecute=false,RedirectStandardOutput=true,CreateNoWindow=true,
+                StandardOutputEncoding=System.Text.Encoding.UTF8
+            };
+            using(var proc=Process.Start(psi)){
+                string line;while((line=proc.StandardOutput.ReadLine())!=null)lines.Add(line);
+                proc.WaitForExit(15000);
+                code=proc.HasExited&&proc.ExitCode==0&&lines.Count>=8&&!lines.Any(l=>l.StartsWith("FAIL"))?0:1;
+            }
+        }catch(Exception e){lines.Add("FAIL  "+e.Message);}
+        File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"voice-decode-tests.txt"),lines);
+        return code;
+    }
     [STAThread] public static int Main(string[] args){
         Desk.SetProcessDpiAwarenessContext(new IntPtr(-4));
         Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         if(args.Contains("--observe-window"))return Observation.Worker();
         if(args.Contains("--policy-test"))return PolicyTests.Run();
+        if(args.Contains("--speech-decode-test"))return VoiceDecodeTest();
+        if(args.Contains("--speech-preprocess-test"))return VoicePreprocessTest();
+        if(args.Contains("--planner-test"))return DialogueTests.Planner();
         if(args.Contains("--approved-step"))return Executor.Worker();
+        if(args.Contains("--action-worker"))return ActionAgent.Worker();
+        if(args.Contains("--chat-worker"))return ChatPage.Worker();
+        if(args.Contains("--picture-test"))return NextTests.PracticePicture();
+        if(args.Contains("--model-test"))return NextTests.Live(args.Length>1?args[1]:"goals");
+        if(args.Contains("--scroll-worker"))return ScrollAgent.Worker();
+        if(args.Contains("--scroll-test"))return ScrollFixture.Run();
+        if(args.Contains("--scroll-fixture"))return ScrollFixture.Show();
         if(args.Length>0&&args[0]=="--speech-test")return VoiceTests.Run(args.Length>1?args[1]:null);
-        if(args.Contains("--summon")&&Shortcut.WakeExisting())return 0;
+        if((args.Length==0||args.Contains("--summon"))&&Shortcut.WakeExisting())return 0;
         if(args.Contains("--shortcut-test"))return Shortcut.Test();
         if(args.Contains("--agent-test"))return AgentTests.Run();
         if(args.Contains("--voice-action-test"))return VoiceActionTest.Run();
+        if(args.Contains("--speech-pipeline-test"))return VoiceActionTest.Pipeline();
+        if(args.Contains("--speech-extended-test"))return VoiceActionTest.Pipeline(true);
+        if(args.Contains("--natural-commands-test"))return NaturalCommandTests.Run(false);
+        if(args.Contains("--voice-variety-test"))return VoiceVarietyTests.Run(args.Length>1?args[1]:null);
+        if(args.Contains("--natural-audio-test"))return NaturalCommandTests.Run(true);
         if(args.Contains("--setup-test"))return Settings.Test();
         if(args.Contains("--direct-test"))return DirectTests.Run();
         if(args.Contains("--offline-test"))return Checks.Run();

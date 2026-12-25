@@ -32,12 +32,16 @@ internal static class Executor {
         public string Title,Name,Key,Label,Kind,State,Verb,Value;
         public int X,Y,W,H; public uint Stamp;
     }
-    public static string Dispatch(Target t,Item old,string verb,string value,uint stamp,CancellationToken ct){
-        Unchanged(stamp);ct.ThrowIfCancellationRequested();
+    public static string Dispatch(Target t,Item old,string verb,string value,uint stamp,CancellationToken ct,long deadline=Int64.MaxValue){
+        ct.ThrowIfCancellationRequested();Unchanged(stamp);Desk.Check(t);
         using(var process=Process.GetProcessById(t.Pid)){
+            long start=process.StartTime.ToUniversalTime().Ticks;
+            if(t.Birth!=0&&start!=t.Birth)throw new Exception("Application restarted. Choose the target again.");
+            long expires=Math.Min(deadline,DateTime.UtcNow.AddSeconds(5).Ticks);
+            if(expires<=DateTime.UtcNow.Ticks)throw new Exception("Permission expired. Step skipped.");
             var r=new Order{Window=t.H.ToInt64(),Pid=t.Pid,Title=t.Title,Name=t.Name,Key=old.Key,Label=old.Name,
                 Kind=old.Kind,State=old.State,Verb=verb,Value=value,Stamp=stamp,X=old.Area.X,Y=old.Area.Y,W=old.Area.Width,H=old.Area.Height,
-                Start=process.StartTime.ToUniversalTime().Ticks,Expires=DateTime.UtcNow.AddSeconds(5).Ticks};
+                Start=start,Expires=expires};
             var si=Intelligence.Setup(Assembly.GetExecutingAssembly().Location,"--approved-step");
             string output=Intelligence.Exchange(si,new JavaScriptSerializer().Serialize(r),6000,ct);
             if(output.StartsWith("OK "))return output.Substring(3);
@@ -51,7 +55,7 @@ internal static class Executor {
         using(var p=Process.GetProcessById(r.Pid)){
             if(p.ProcessName!=r.Name||p.StartTime.ToUniversalTime().Ticks!=r.Start)throw new Exception("Application changed.");
         }
-        var t=new Target{H=new IntPtr(r.Window),Pid=r.Pid,Name=r.Name,Title=r.Title};
+        var t=new Target{H=new IntPtr(r.Window),Pid=r.Pid,Name=r.Name,Title=r.Title,Birth=r.Start};
         var a=new Item{Key=r.Key,Name=r.Label,Kind=r.Kind,State=r.State,Area=new System.Drawing.Rectangle(r.X,r.Y,r.W,r.H)};
         Desk.Check(t);Unchanged(r.Stamp);
         using(var token=new CancellationTokenSource()){

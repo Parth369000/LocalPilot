@@ -10,6 +10,7 @@
 *.pdb
 *.obj
 *.ico
+!/Source/pilot.ico
 *.lnk
 *.zip
 *.nupkg

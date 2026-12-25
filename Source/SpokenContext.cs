@@ -29,6 +29,9 @@ internal sealed partial class Shell {
     internal void ClearContext(){
         shownWindow=null;shownControl=null;shownAge.Reset();
     }
+    internal static Command FollowControl(string line,Target t,Item current){
+        return new Command("Control",line,"Use window"){Bound=t,Expected=current};
+    }
     internal async Task GuideSpeech(Command c,Target t,int v,CancellationToken ct){
         if(v!=rev)return;
         var prior=shownWindow;var item=shownControl;var age=shownAge.Elapsed;bool sameSession=shownRevision==v;
@@ -44,6 +47,19 @@ internal sealed partial class Shell {
         ct.ThrowIfCancellationRequested();Desk.Check(t);Executor.Unchanged(stamp);
         if(Desk.GetForegroundWindow()!=t.H&&Desk.GetForegroundWindow()!=hwnd)throw new Exception("Focus changed. Ask again.");
         string name=follow?item.Name:c.Value;
+        if(c.Expected!=null){
+            // A reviewed suggestion stays bound to the control that was offered.
+            var offered=Desk.Fresh(rows,c.Expected);
+            if(!Same(t,c.Bound)||offered.Name!=c.Expected.Name||offered.Kind!=c.Expected.Kind)
+                throw new Exception("The suggested control has changed. Ask again.");
+        }else if(!follow&&labTarget==null){
+            var near=Dialogue.NearGuide(name,t,snapshot);
+            if(near!=null){
+                Clarify("show "+name,new Command("Help","","Choose a control",false){Missing="intent"},
+                    mic==null?IntPtr.Zero:spokenWindow,stamp,snapshot,null,near);
+                return;
+            }
+        }
         var matches=rows.Where(x=>x.Kind!="Text"&&x.Name.Equals(name,StringComparison.OrdinalIgnoreCase)).ToList();
         var located=Grounding.Locate(name,rows,snapshot.Visual?snapshot.Text:null);
         if(follow){
@@ -52,7 +68,7 @@ internal sealed partial class Shell {
             string line=c.Value+" "+current.Name;
             if((age+timer.Elapsed).TotalSeconds>=40||Regex.IsMatch(current.Name,@"\b(?:then|and)\b",RegexOptions.IgnoreCase)||Request.Parse(line).Label!=current.Name)
                 throw new Exception("Say the complete command again.");
-            await RunControl(new Command("Control",line,"Use window"),t,v,ct);
+            await RunControl(FollowControl(line,t,current),t,v,ct);
             return;
         }
         bool exact=located.Kind!="Text"&&located.Name.Equals(name,StringComparison.OrdinalIgnoreCase);

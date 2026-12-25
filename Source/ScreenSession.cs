@@ -20,6 +20,7 @@ internal sealed partial class Shell {
         return a!=null&&b!=null&&a.H==b.H&&a.Pid==b.Pid&&a.Birth==b.Birth&&a.Title==b.Title&&a.Name==b.Name;
     }
     void ShowFlag(string text){
+        if(bar){BarState();return;} // the bar itself shows the countdown and Stop
         if(screenFlag==null){
             var box=new StackPanel{Orientation=Orientation.Horizontal};
             flagText=new TextBlock{Foreground=Paint("White"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(12,0,10,0),MaxWidth=320,TextTrimming=TextTrimming.CharacterEllipsis};
@@ -33,7 +34,7 @@ internal sealed partial class Shell {
         flagText.Text=text;
     }
     void HideFlag(){
-        var old=screenFlag;screenFlag=null;if(old!=null)old.Close();
+        var old=screenFlag;screenFlag=null;if(old!=null)old.Close();BarState();
     }
     void RevokeScreen(){
         screenTimer.Stop();screenAge.Reset();visualTarget=null;
@@ -56,12 +57,12 @@ internal sealed partial class Shell {
         if(target==null){Status("Select one window","Choose the window, then click Screen off again to allow local OCR.");Picker();return;}
         var t=target;watch.IsChecked=false;int v=Reset();
         if(!Approve("Allow snapshots of this window for 60 seconds?\n\n"+t.Name+"  /  "+t.Title+
-            "\n\nFind, Ask, guidance and workflows may read the full window on demand, including before and after a step. Windows OCR runs locally. No images are saved. Avoid private content. Stop revokes access.","Allow screen text","Allow for 60s")||v!=rev)return;
+            "\n\nFind, Ask, guidance and workflows may read the full window on demand, including before and after a step. Windows OCR"+(Thinker.Sees?" and the local model run":" runs")+" on this PC. No images are saved. Avoid private content. Stop revokes access.","Allow screen text","Allow for 60s")||v!=rev)return;
         visualTarget=t;screenAge.Restart();screenTimer.Start();B("Visual").Background=Paint("#FFDBC9");
         Status("Screen text allowed","Only "+t.Name+" for 60 seconds. Stop ends access.");ScreenTick();
     }
     // Use a fresh snapshot for every question and every verification, never a cached OCR list.
-    async Task<Observation> Observe(Target t,int v,CancellationToken ct,bool explicitFrame=false){
+    async Task<Observation> Observe(Target t,int v,CancellationToken ct,bool explicitFrame=false,bool picture=false){
         if(v!=rev)throw new OperationCanceledException();
         ct.ThrowIfCancellationRequested();
         bool scoped=visualTarget!=null;
@@ -73,7 +74,7 @@ internal sealed partial class Shell {
             reading=true;Footer();ShowFlag("●  Reading screen · "+t.Name);
         }
         try{
-            var frame=await Task.Run(()=>Observation.Take(t,pixels,ct),ct);
+            var frame=await Task.Run(()=>Observation.Take(t,pixels,ct,picture&&scoped),ct);
             ct.ThrowIfCancellationRequested();
             if(v!=rev)throw new OperationCanceledException();
             if(scoped&&(!Same(t,visualTarget)||screenAge.Elapsed.TotalSeconds>=60))
@@ -99,27 +100,23 @@ internal sealed partial class Shell {
     internal static Command ScreenQuestion(string text){
         var match=Regex.Match(text,@"^(?:ask (?:this |the )?(?:window|screen)|about this window|स्क्रीन से पूछो|સ્ક્રીનને પૂછો)[: ]+(.+)$",RegexOptions.IgnoreCase);
         if(match.Success)return new Command("ScreenAsk",match.Groups[1].Value,"Ask window");
+        if(ScreenAnswers.Handles(text))return new Command("ScreenAsk",text,"Ask window");
         if(Regex.IsMatch(text,@"^(?:what(?:'s| is) on (?:my |the |this )?screen|describe (?:the |this )?(?:window|screen)|स्क्रीन पर क्या है|સ્ક્રીન પર શું છે)[?।.]*$",RegexOptions.IgnoreCase))return new Command("ScreenAsk","Describe this window briefly.","Ask window");
         return null;
     }
     async Task AnswerWindow(Target t,string question,int v,CancellationToken ct){
         if(t==null)throw new Exception("Choose the window to describe first.");
         Report("Observing "+t.Name,"Reading controls"+(visualTarget!=null?" and permitted screen text.":". Screen text is off."));
-        var frame=await Observe(t,v,ct);
-        var info=Grounding.Describe(frame.Controls,frame.Visual?frame.Text:null);
+        var frame=await Observe(t,v,ct,false,Thinker.Sees);
         string summary=EvidenceSummary(frame);
         Report("Thinking locally",summary);
-        string answer;
-        if(Regex.IsMatch(question,@"^(?:which|what).*(?:\bon|checked|selected)\??$",RegexOptions.IgnoreCase)){
-            var known=frame.Controls.Where(a=>a.Kind=="CheckBox"||a.Kind=="RadioButton"||a.Kind=="TabItem").ToList();
-            var active=known.Where(a=>(a.State=="On"||a.State=="Selected")&&Evidence(frame,a)!="conflict").Select(a=>a.Name).ToList();
-            answer=active.Count>0?"On or selected in this scan — "+String.Join(", ",active):"No checked or selected controls were confirmed in this scan.";
-            if(known.Any(a=>Evidence(frame,a)=="conflict"))answer+=" Some visual labels disagreed. Check those controls manually.";
-        }else{
+        string answer=ScreenAnswers.Answer(question,frame);
+        if(answer==null){
+            var info=Grounding.Describe(frame.Controls,frame.Visual?frame.Text:null);
             // Prioritize relevant labels, never turn model output into a plan.
             var words=Regex.Split(question.ToLowerInvariant(),@"[^\p{L}\p{N}\p{M}]+").Where(a=>a.Length>=3).Distinct().Take(16).ToArray();
             info=info.OrderByDescending(x=>words.Count(a=>x.Name.IndexOf(a,StringComparison.OrdinalIgnoreCase)>=0)).ToList();
-            answer=await Task.Run(()=>Intelligence.Ask(question,info,ct),ct);
+            answer=await Task.Run(()=>Intelligence.Ask(question,info,ct,frame.Image),ct);
         }
         ct.ThrowIfCancellationRequested();if(rev!=v)return;Desk.Check(t);
         Report("Window snapshot",answer);

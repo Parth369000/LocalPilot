@@ -3,27 +3,16 @@ using System.IO;
 using System.Text;
 using System.Linq;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Diagnostics;
 namespace LocalPilot {
 internal static class VoiceTests{
-    [StructLayout(LayoutKind.Sequential,Pack=2)] struct PcmFormat {
-        public ushort format,channels;public uint rate,bytes;public ushort align,bits,extra;
-    }
-    [DllImport("winmm.dll")] static extern int waveInOpen(IntPtr handle,uint device,ref PcmFormat format,IntPtr cb,IntPtr state,uint flags);
     public static int Run(string samples){
         int failures=0;
-        var results=new List<string>{"LocalPilot 0.8 | Offline speech checks","No live microphone captured. Playback uses PCM files in memory."};
+        var results=new List<string>{"LocalPilot 0.9 | Offline speech checks","No live microphone captured. Playback uses PCM files in memory."};
         Action<string,bool> ok=(msg,yes)=>{results.Add((yes?"PASS   ":"FAIL   ")+msg);if(!yes)failures++;};
         try{
-            var devices=AudioDevice.List();
-            results.Add(devices.Count+" input endpoints detected");
-            if(devices.Count>0){
-                var fmt=new PcmFormat{format=1,channels=1,rate=16000,bytes=32000,align=2,bits=16};
-                int r=waveInOpen(IntPtr.Zero,(uint)devices[0].Number,ref fmt,IntPtr.Zero,IntPtr.Zero,1);
-                ok("First input accepts 16 kHz PCM format (Windows WAVE_FORMAT_QUERY), result "+r,r==0);
-            }
+            results.Add("Device checks skipped. Use Setup for an opt-in microphone test.");
             var items=new List<Item>{new Item{Name="Focus mode",Key="f",State="Off",Kind="CheckBox"},new Item{Name="Increase",Kind="Button",Key="i"}};
             var target=new Target{Name="Practice"};
             foreach(var request in new[]{"turn on focus mode then click increase","फोकस मोड चालू करो फिर बढ़ाओ पर क्लिक करो","ફોકસ મોડ ચાલુ કરો પછી વધારો પર ક્લિક કરો"}){

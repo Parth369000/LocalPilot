@@ -14,7 +14,7 @@ namespace LocalPilot {
 internal static class Vision {
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
     static int busy;
-    public static async Task<List<Item>> Read(Target t,CancellationToken ct){
+    public static async Task<List<Item>> Read(Target t,CancellationToken ct,Action<byte[]> picture=null){
         if(Interlocked.Exchange(ref busy,1)!=0)throw new Exception("A window capture is already running.");
         try {
             Desk.Check(t);
@@ -40,6 +40,16 @@ internal static class Vision {
                     finally{g.ReleaseHdc(dc);}
                 }
                 ct.ThrowIfCancellationRequested();
+                // Only for a question or pointing request inside an active 60-second permission. Never saved.
+                if(picture!=null){
+                    double fit=Math.Min(1.0,1280.0/Math.Max(w,h));
+                    using(var view=new Bitmap((int)(w*fit),(int)(h*fit),PixelFormat.Format24bppRgb))using(var memory=new System.IO.MemoryStream()){
+                        using(var g=Graphics.FromImage(view)){g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;g.DrawImage(frame,0,0,view.Width,view.Height);}
+                        var jpeg=ImageCodecInfo.GetImageEncoders().First(x=>x.FormatID==ImageFormat.Jpeg.Guid);
+                        using(var set=new EncoderParameters(1)){set.Param[0]=new EncoderParameter(System.Drawing.Imaging.Encoder.Quality,90L);view.Save(memory,jpeg,set);}
+                        picture(memory.ToArray());
+                    }
+                }
                 using(var g=Graphics.FromImage(small))g.DrawImage(frame,0,0,dw,dh);
                 var data=small.LockBits(new Rectangle(0,0,dw,dh),ImageLockMode.ReadOnly,PixelFormat.Format32bppRgb);
                 byte[] buffer=new byte[dw*dh*4];

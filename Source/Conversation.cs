@@ -9,11 +9,12 @@ using System.Diagnostics;
 namespace LocalPilot{
 internal sealed partial class Shell{
     void ShowAnswer(string text){
+        if(bar){BarAnswerCard(text);return;}
         var pane=new StackPanel{Margin=new Thickness(25)};
         var d=new Window{Owner=w,Title="LocalPilot  /  Offline answer",Background=Paint("#F3F5F4"),Width=510,SizeToContent=SizeToContent.Height,
            ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.CenterOwner,FontFamily=w.FontFamily,Content=pane};
         pane.Children.Add(new TextBlock{Text="Offline answer",Foreground=Paint("#123D44"),FontSize=24,FontWeight=FontWeights.SemiBold});
-        pane.Children.Add(new TextBlock{Text="QWEN3  ·  READ ONLY",Foreground=Paint("#106D60"),FontSize=12,Margin=new Thickness(0,3,0,16)});
+        pane.Children.Add(new TextBlock{Text=(Thinker.Available?"QWEN3.5  ·  READ ONLY":"QWEN3  ·  READ ONLY"),Foreground=Paint("#106D60"),FontSize=12,Margin=new Thickness(0,3,0,16)});
         var body=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Text=text,FontSize=16,BorderThickness=new Thickness(0),
             Padding=new Thickness(14),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Min(300,SystemParameters.WorkArea.Height*.43),Foreground=Paint("#10343F")};
         pane.Children.Add(body);

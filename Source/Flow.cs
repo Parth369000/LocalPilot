@@ -12,6 +12,7 @@ internal sealed class Step {
 internal static class Flow {
     public static List<Step> Plan(Target t,string text,List<Item> items){
         var clean=Regex.Replace(text.Trim(),@"^(?:could you |would you |can you |i want to |i need to )","",RegexOptions.IgnoreCase);
+        clean=AdaptiveSteps.Ordered(clean);
         clean=Regex.Replace(clean,@"\s+and\s+(?=(?:press|click|select|turn on|turn off|switch to|enable|disable|check|uncheck)\s+)"," then ",RegexOptions.IgnoreCase);
         var parts=Regex.Split(clean,@"\s+(?:and\s+)?then\s+|[\r\n]+",RegexOptions.IgnoreCase);
         if(parts.Length>6)throw new Exception("Split this workflow into six or fewer steps.");
@@ -42,7 +43,7 @@ internal static class Flow {
     public static string Write(Target t,Item field,string text,CancellationToken ct,uint? stamp=null){
         if(field.Kind!="Edit"||string.IsNullOrWhiteSpace(text)||text.Length>500||text.Any(Char.IsControl))
             throw new Exception("Choose an empty edit field and enter a single line of up to 500 characters.");
-        var a=Desk.Fresh(Desk.Scan(t,ct),field);
+        var a=Desk.FreshForAction(Desk.Scan(t,ct),field);
         if(Desk.Block(t,a,"write")!="")throw new Exception("This field is restricted.");
         object obj;
         if(a.Element.Current.IsPassword||!a.Element.TryGetCurrentPattern(ValuePattern.Pattern,out obj))throw new Exception("Only plain editable fields are supported.");
