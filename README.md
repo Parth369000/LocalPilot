@@ -43,7 +43,7 @@ LocalPilot opens as a small bar. To learn safely, click **⋯**, open the full w
 - **The microphone is off** until you allow it.
 - **Changes in your apps are shown first** and wait for your approval. Password and other sensitive fields are blocked where Windows identifies them.
 - **WhatsApp is the exception.** If you name WhatsApp, a person and the words to send, LocalPilot sends the message after a three-second notice, without asking again. Press Esc during the notice to cancel.
-- **Stop** appears whenever LocalPilot is working. Esc also stops it.
+- **Stop** appears whenever LocalPilot is working. You can also press Esc twice quickly from any app.
 - **No telemetry.** LocalPilot has no server. The download version does not open websites, but apps you open can still use the internet.
 
 ## Known limits
