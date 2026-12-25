@@ -25,6 +25,7 @@ Enforceable controls in this repo are listed below; follow both.
 ## Existing enforceable controls (actual)
 - `Build.ps1` refuses to reuse existing output without `-Recompile` and verifies copied runtime files against `runtime.lock` SHA-256 entries (69 expected).
 - Build requires an explicit local `-RuntimeRoot`; scripts have no download/install logic.
+- `Package.ps1` makes the release ZIP from a fresh Offline build. It rechecks all 69 hashes and packs only listed files. It has no network access and never publishes.
 - App code uses local-only components (NAudio/ONNX/llama.cpp workers, UIA/Win32). Tests include policy/grounding/readback/speech/endpoint/direct/setup checks.
 - `.gitignore` excludes outputs, runtime/model assets, captures, logs, secrets, and test artifacts.
 

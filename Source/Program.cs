@@ -163,6 +163,7 @@ internal class Program {
         if(args.Contains("--offline-test"))return Checks.Run();
         if(args.Contains("--test"))return Test();
         if(args.Contains("--practice")){Application.Run(new Practice());return 0;}
+        if(!args.Contains("--layout")&&!Ready.Check())return 1;
         return Shell.Start(args);
     }
 }

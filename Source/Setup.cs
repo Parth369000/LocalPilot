@@ -34,6 +34,11 @@ internal sealed class Settings {
             check(!s.Voice&&s.Language=="hi"&&s.Device=="","Typing only revokes access and clears device");
             File.WriteAllText(file,"LP1\nen\nyes");check(Read(file)==null,"Truncated permission fails closed");
             Write(file,"en",true,"");check(Read(file)==null,"No implicit device");
+            check(Ready.MissingPart(@"C:\x",p=>true)==null,"Complete package opens");
+            check(Ready.MissingPart(@"C:\x",p=>p==@"C:\x\LocalPilot.exe")=="NAudio.Core.dll","Opening the app inside the ZIP is explained");
+            check(Ready.MissingPart(@"C:\x",p=>!p.EndsWith("qwen.gguf"))==@"Brain\qwen.gguf","Partly extracted package is explained");
+            check(Ready.HasRuntime(@"C:\w",p=>true)&&!Ready.HasRuntime(@"C:\w",p=>!p.EndsWith("msvcp140_1.dll")),"Missing Visual C++ runtime is noticed");
+            check(Ready.MissingPart(AppDomain.CurrentDomain.BaseDirectory,File.Exists)==null,"This package has every part it needs");
             return 0;
         }catch(Exception e){log.Add(e.Message);return 1;}
         finally{if(File.Exists(file))File.Delete(file);File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"setup-tests.txt"),log);}

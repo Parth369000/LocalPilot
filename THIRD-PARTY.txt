@@ -2,7 +2,11 @@ LocalPilot 0.9 | Required local runtime components and upstream provenance
 
 The source tree omits weights and binaries. Paths below refer to the
 external LocalPilot 0.7 bundle or to assembled output after a local build.
-Versions and upstream claims come from that bundle and were not reverified.
+Versions come from that bundle. On 25 December 2026 the five speech and language
+models were compared with the SHA-256 values published at the Hugging Face links
+below, and the llama.cpp files with the official release ZIP. All were identical.
+The Microsoft Visual C++ runtime is needed but not included. Users install it
+from Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe
 This notice covers third-party components only. LocalPilot itself is under the
 MIT license in the LICENSE file of its source repository.
 

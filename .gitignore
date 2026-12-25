@@ -43,6 +43,7 @@ preferences*.txt
 *.jpg
 *.jpeg
 *.bmp
+!/docs/images/*.png
 *.log
 *-test*.txt
 *-check*.txt

@@ -1,0 +1,19 @@
+LOCALPILOT 0.9.0 FOR WINDOWS
+
+1. Extract the whole ZIP first. Do not open the app from inside it.
+2. Open LocalPilot.exe in this folder.
+3. Choose "Use typing only", or pick a microphone and allow voice.
+4. Try typing: open Calculator
+
+If LocalPilot says the Visual C++ runtime is missing, install it from Microsoft:
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+Changes in your apps are shown first and wait for your approval.
+WhatsApp is the exception: when you name WhatsApp, a person and the words,
+the message is sent after a three-second notice. Press Esc to cancel.
+
+To remove LocalPilot, delete this folder. Settings are in
+%LOCALAPPDATA%\LocalPilot
+
+Help and new versions: https://github.com/Parth369000/LocalPilot
+Licenses: LICENSE and THIRD-PARTY.txt

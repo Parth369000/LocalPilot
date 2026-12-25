@@ -1,0 +1,34 @@
+name: Something does not work
+description: Report a problem with LocalPilot
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private messages, names and passwords. This page is public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you type or say, and what happened?
+      placeholder: I typed "open Calculator" and...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: How did you give the command?
+      options: [Typing, Voice in English, Voice in Hindi, Voice in Gujarati]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LocalPilot and Windows version
+      placeholder: LocalPilot 0.9.0, Windows 11 25H2
+    validations:
+      required: true
